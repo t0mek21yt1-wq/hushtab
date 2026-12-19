@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HushTab — split the bill, not your privacy</title>
+<meta name="description" content="Split group bills privately on BNB Chain with AnomaPay shielded payments. Each person sees only their own share.">
+<style>
+  :root{--ink:#191612;--paper:#f7f1e3;--accent:#b3541e;--ok:#1e7a3c;--bad:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);
+    background:repeating-linear-gradient(0deg,#241f18 0 2px,#1d1913 2px 4px);min-height:100vh;padding:24px 14px 60px}
+  .tab{max-width:640px;margin:0 auto;background:var(--paper);padding:34px 30px 26px;position:relative;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),97.5% 100%,95% calc(100% - 10px),92.5% 100%,90% calc(100% - 10px),87.5% 100%,85% calc(100% - 10px),82.5% 100%,80% calc(100% - 10px),77.5% 100%,75% calc(100% - 10px),72.5% 100%,70% calc(100% - 10px),67.5% 100%,65% calc(100% - 10px),62.5% 100%,60% calc(100% - 10px),57.5% 100%,55% calc(100% - 10px),52.5% 100%,50% calc(100% - 10px),47.5% 100%,45% calc(100% - 10px),42.5% 100%,40% calc(100% - 10px),37.5% 100%,35% calc(100% - 10px),32.5% 100%,30% calc(100% - 10px),27.5% 100%,25% calc(100% - 10px),22.5% 100%,20% calc(100% - 10px),17.5% 100%,15% calc(100% - 10px),12.5% 100%,10% calc(100% - 10px),7.5% 100%,5% calc(100% - 10px),2.5% 100%,0 calc(100% - 10px))}
+  h1{font-size:2.1rem;letter-spacing:.14em;text-align:center;margin:0}
+  .tag{text-align:center;opacity:.75;margin:6px 0 4px}
+  .rule{border-top:2px dashed #0006;margin:18px 0}
+  label.f{display:block;margin:14px 0 4px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+  input,select{font:inherit;background:#fffdf6;border:1px solid #0005;padding:9px 10px;width:100%}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  button{font:inherit;cursor:pointer;background:var(--ink);color:var(--paper);border:0;padding:9px 14px}
+  button:hover{background:var(--accent)}
+  .ghost{background:transparent;color:var(--ink);border:1px dashed #0007}
+  .ghost:hover{background:#0001;color:var(--ink)}
+  .person{display:flex;gap:8px;margin:6px 0;align-items:center}
+  .person .p-name{flex:1}.person .p-weight{width:64px}.person .p-del{background:transparent;color:var(--ink);padding:6px}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}
+  #shares{list-style:none;padding:0;margin:0}
+  .share{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px dotted #0006}
+  .share .s-name{flex:1;font-weight:700}.share.paid{opacity:.55}.share.paid .s-name{text-decoration:line-through}
+  .share button{padding:6px 10px;font-size:.82rem}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.86rem;line-height:1.5}
+  .cols h3{margin:0 0 6px;font-size:.85rem;letter-spacing:.06em}
+  .cols ul{margin:0;padding-left:18px}
+  .big{font-size:2.4rem;text-align:center;margin:14px 0}
+  .pa{word-break:break-all;background:#fffdf6;border:1px dashed #0006;padding:12px;font-size:.78rem}
+  .center{text-align:center}.small{font-size:.8rem;opacity:.75;line-height:1.55}
+  a{color:var(--accent)}
+  @media(max-width:560px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="tab">
+  <h1>HUSHTAB</h1>
+  <p class="tag">split the bill, not your privacy</p>
+  <p class="tag small">Private group bills on BNB Chain, settled shielded with AnomaPay</p>
+  <div class="rule"></div>
+
+  <section id="organizer">
+    <label class="f" for="label">What's the tab for?</label>
+    <input id="label" value="Team dinner">
+    <div class="row">
+      <div><label class="f" for="total">Total</label><input id="total" type="number" min="0" step="0.01" value="96.00"></div>
+      <div><label class="f" for="token">Token</label>
+        <select id="token"><option>USDT</option><option>USDC</option></select></div>
+    </div>
+
+    <label class="f">Who's splitting?</label>
+    <div id="people"></div>
+    <button id="add-person" class="ghost">+ add person</button>
+
+    <label class="f" for="pay-address">Your AnomaPay Pay Address</label>
+    <input id="pay-address" placeholder="Paste it from anomapay.app — validated locally, never uploaded">
+    <p id="pa-status" class="small"></p>
+    <button id="demo-pa" class="ghost">No Pay Address handy? Generate a demo one</button>
+    <p id="demo-note" class="small" hidden>Demo address generated in your browser with the real Anoma App SDK.
+      Its keys are discarded — never send real funds to it. For a real tab, paste your own Pay Address from
+      <a href="https://anomapay.app" target="_blank" rel="noopener">anomapay.app</a>.</p>
+
+    <div class="rule"></div>
+    <p id="hint" class="center small">Add a valid Pay Address and a total — each person gets a private link showing only their own share.</p>
+    <ul id="shares"></ul>
+    <p id="progress" class="center"></p>
+  </section>
+
+  <section id="payer" hidden>
+    <h2 id="payer-title" class="center"></h2>
+    <p id="payer-name" class="center small"></p>
+    <p class="big" id="payer-amount"></p>
+    <p class="small">Pay this share shielded with AnomaPay on BNB Chain. Nobody else in the group
+      sees your amount, and the chain doesn't reveal who paid whom.</p>
+    <label class="f">Organizer's Pay Address</label>
+    <p class="pa" id="payer-pa"></p>
+    <p id="payer-valid" class="small"></p>
+    <div class="row">
+      <button id="copy-pa">Copy Pay Address</button>
+      <button onclick="window.open('https://anomapay.app','_blank','noopener')">Open AnomaPay</button>
+    </div>
+    <p class="small">In AnomaPay: shield USDT/USDC on BNB Chain, then send the amount above to the
+      copied Pay Address. Tell the organizer once it's sent.</p>
+  </section>
+
+  <div class="rule"></div>
+  <div class="cols">
+    <div><h3>WHAT STAYS PRIVATE</h3><ul>
+      <li>Who paid whom, and how much — shielded AnomaPay transfer</li>
+      <li>Everyone else's share — your link contains only yours</li>
+      <li>Your Pay Address check — validated in-browser, no server</li>
+    </ul></div>
+    <div><h3>WHAT'S STILL PUBLIC</h3><ul>
+      <li>Shielding / unshielding at the pool edge (amount + wallet)</li>
+      <li>The total size of the AnomaPay shielded pool</li>
+      <li>Whatever you choose to share — e.g. a HushTab receipt</li>
+    </ul></div>
+  </div>
+  <p class="small center">Built for the BNB Chain Privacy Hackathon · AnomaPay track ·
+    request links live in the URL fragment, which browsers never send to a server.</p>
+</main>
+<script src="app.bundle.js"></script>
+</body>
+</html>
