@@ -1,0 +1,21 @@
+{
+  "name": "hushtab",
+  "version": "0.1.0",
+  "description": "Split group bills privately on BNB Chain with AnomaPay shielded payments",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --outfile=site/app.bundle.js",
+    "test": "node --test",
+    "serve": "npx --yes serve site"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anomaorg/anoma-app-sdk": "^2.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "type": "module"
+}
